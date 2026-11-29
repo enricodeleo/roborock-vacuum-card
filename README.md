@@ -34,7 +34,8 @@ model doesn't have, the card leaves out.
   With a room chosen, Start cleans only that room.
 
 Tap the card to open the vacuum's details. Animations stop when the system asks for reduced
-motion. Card text is in English or Italian, following your Home Assistant language.
+motion. Card text is in English, French or Italian, following your Home Assistant language by
+default. Set `language` to `en`, `fr`, `it`, or leave it as `auto` to follow Home Assistant.
 
 ### Rooms
 
@@ -72,6 +73,7 @@ entity: vacuum.roborock_qrevo_master
 |---|---|---|
 | `entity` | yes | The Roborock vacuum entity |
 | `name` | no | Card title (default: the vacuum's name) |
+| `language` | no | Card text language: `auto` (default), `en`, `fr`, or `it` |
 | `hide_controls` | no | Hide the room, suction and mode lists and the buttons (default `false`) |
 | `hide_maintenance` | no | Hide the maintenance section (default `false`) |
 | `status`, `battery`, `vacuum_error`, `dock_error`, `current_room`, `progress`, `cleaning_time`, `cleaning_area`, `last_clean_end`, `total_count`, `total_area`, `cleaning_mode`, `selected_map`, `mop_attached`, `mop_drying`, `mop_drying_remaining`, `clean_water`, `dirty_water`, `water_shortage`, `resolve_dock_error`, `empty_bin`, `map` | no | Override an entity. By default they are found on the vacuum's device and its dock device by the integration's names. Set them only if that fails |
