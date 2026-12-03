@@ -1150,6 +1150,56 @@ export class RoborockVacuumCard extends LitElement {
       font-size: 13px;
       min-width: 0;
     }
+    /* Where the browser allows it (customizable select), the open list matches the card too. */
+    @supports (appearance: base-select) {
+      .selects select,
+      .selects select::picker(select) {
+        appearance: base-select;
+      }
+      .selects select {
+        display: flex;
+        align-items: center;
+        padding: 0 8px 0 10px;
+        cursor: pointer;
+      }
+      .selects select:hover,
+      .selects select:focus-visible {
+        border-color: var(--primary-color);
+      }
+      .selects select::picker-icon {
+        color: var(--secondary-text-color);
+      }
+      .selects select:open::picker-icon {
+        rotate: 180deg;
+      }
+      .selects select::picker(select) {
+        margin-top: 4px;
+        padding: 4px;
+        border: 1px solid var(--divider-color);
+        border-radius: 8px;
+        background: var(--card-background-color, var(--ha-card-background, #fff));
+        color: var(--primary-text-color);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+      }
+      .selects option {
+        padding: 8px 10px;
+        border-radius: 6px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .selects option:hover,
+      .selects option:focus-visible {
+        outline: none;
+        background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+      }
+      .selects option:checked {
+        color: var(--primary-color);
+        font-weight: 500;
+      }
+      .selects option::checkmark {
+        color: var(--primary-color);
+      }
+    }
     .tools {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
