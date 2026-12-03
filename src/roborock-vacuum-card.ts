@@ -323,6 +323,49 @@ const TEXT = {
       m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`,
     missing: "Entità non trovata",
   },
+  de: {
+    title: "Saugroboter",
+    unavailable: "Nicht verfügbar",
+    noData: "Keine Daten vom Saugroboter",
+    lastClean: (t: string) => `Letzte Reinigung beendet: ${t}`,
+    done: (p: number) => `${p} % erledigt`,
+    cleaningTime: "Reinigungszeit",
+    area: "Fläche",
+    suction: "Saugkraft",
+    lastCleanStat: "Letzte Reinigung",
+    cleans: "Reinigungen",
+    totalArea: "Gesamtfläche",
+    dock: "Station",
+    cleanWaterOk: "Frischwasser OK",
+    cleanWaterEmpty: "Frischwasser leer",
+    dirtyWaterOk: "Schmutzwasser OK",
+    dirtyWaterFull: "Schmutzwasser voll",
+    waterShortage: "Wassermangel",
+    mopDrying: (d: string) => (d ? `Mopp trocknet · noch ${d}` : "Mopp trocknet"),
+    dryingMop: "Mopp wird getrocknet",
+    error: "Fehler",
+    emptyBin: "Behälter leeren",
+    resolve: "Beheben",
+    robot: "Roboter",
+    mapTab: "Karte",
+    robotError: (e: string) => `Roboter: ${e}`,
+    dockError: (e: string) => `Station: ${e}`,
+    maintenance: "Wartung",
+    overdue: "Überfällig",
+    hoursLeft: (h: number) => `noch ${h} h`,
+    room: "Raum",
+    allRooms: "Alle Räume",
+    mode: "Modus",
+    start: "Starten",
+    resume: "Fortsetzen",
+    pause: "Pause",
+    stop: "Stopp",
+    home: "Station",
+    locate: "Orten",
+    duration: (m: number) =>
+      m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`,
+    missing: "Entität nicht gefunden",
+  },
 };
 
 // Material Design Icons paths for the toolbar, so the buttons don't depend on ha-icon sizing.
@@ -408,7 +451,7 @@ export class RoborockVacuumCard extends LitElement {
 
   private get t() {
     const lang = this.hass?.locale.language.split("-")[0] ?? "en";
-    return lang === "it" ? TEXT.it : TEXT.en;
+    return lang === "it" ? TEXT.it : lang === "de" ? TEXT.de : TEXT.en;
   }
 
   // The vacuum's device plus its dock: the Roborock integration adds the dock as a

@@ -34,7 +34,7 @@ model doesn't have, the card leaves out.
   With a room chosen, Start cleans only that room.
 
 Tap the card to open the vacuum's details. Animations stop when the system asks for reduced
-motion. Card text is in English or Italian, following your Home Assistant language.
+motion. Card text is in English, Italian or German, following your Home Assistant language.
 
 ### Rooms
 
