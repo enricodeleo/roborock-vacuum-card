@@ -791,6 +791,7 @@ export class RoborockVacuumCard extends LitElement {
     const areas = (this.areaIds ?? []).filter((a) => hass.areas?.[a]);
     const fanSpeeds = (vacuum.attributes.fan_speed_list as string[] | undefined) ?? [];
     const modeOptions = (ents.cleaning_mode?.attributes.options as string[] | undefined) ?? [];
+    const mapOptions = (ents.selected_map?.attributes.options as string[] | undefined) ?? [];
     const start = (e: Event) =>
       this.room && !paused
         ? this.call(e, "vacuum", "clean_area", { ...id, cleaning_area_id: [this.room] })
@@ -870,7 +871,7 @@ export class RoborockVacuumCard extends LitElement {
         ${config.hide_controls || offline
           ? nothing
           : html`
-              ${areas.length || fanSpeeds.length || modeOptions.length
+              ${areas.length || fanSpeeds.length || modeOptions.length || mapOptions.length
                 ? html`<div class="selects">
                     ${areas.length
                       ? html`<label>${t.room}
@@ -895,6 +896,15 @@ export class RoborockVacuumCard extends LitElement {
                             @change=${(e: Event) => this.call(e, "select", "select_option", { entity_id: ents.cleaning_mode!.entity_id, option: (e.target as HTMLSelectElement).value })}
                           >
                             ${modeOptions.map((o) => html`<option value=${o} ?selected=${o === modeValue}>${hass.formatEntityState?.(ents.cleaning_mode!, o) ?? o}</option>`)}
+                          </select></label>`
+                      : nothing}
+                    ${mapOptions.length && ents.selected_map
+                      ? html`<label>${t.mapTab}
+                          <select
+                            @click=${(e: Event) => e.stopPropagation()}
+                            @change=${(e: Event) => this.call(e, "select", "select_option", { entity_id: ents.selected_map!.entity_id, option: (e.target as HTMLSelectElement).value })}
+                          >
+                            ${mapOptions.map((o) => html`<option value=${o} ?selected=${o === ents.selected_map!.state}>${hass.formatEntityState?.(ents.selected_map!, o) ?? o}</option>`)}
                           </select></label>`
                       : nothing}
                   </div>`
