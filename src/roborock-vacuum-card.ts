@@ -76,6 +76,7 @@ interface CardConfig extends Partial<Record<Role, string>> {
   type: string;
   entity: string;
   name?: string;
+  language?: "auto" | "en" | "fr" | "it";
   hide_controls?: boolean;
   hide_maintenance?: boolean;
 }
@@ -121,6 +122,7 @@ const MAINTENANCE: Array<{ key: string; soon: number }> = [
 const LABELS: Record<string, string> = {
   entity: "Roborock vacuum",
   name: "Name",
+  language: "Language",
   hide_controls: "Hide controls",
   hide_maintenance: "Hide maintenance",
   status: "Status",
@@ -323,6 +325,49 @@ const TEXT = {
       m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`,
     missing: "Entità non trovata",
   },
+  fr: {
+    title: "Robot aspirateur",
+    unavailable: "Indisponible",
+    noData: "Aucune donnée de l’aspirateur",
+    lastClean: (t: string) => `Dernier nettoyage terminé à ${t}`,
+    done: (p: number) => `${p} % terminé`,
+    cleaningTime: "Temps de nettoyage",
+    area: "Surface",
+    suction: "Aspiration",
+    lastCleanStat: "Dernier nettoyage",
+    cleans: "Nettoyages",
+    totalArea: "Surface totale",
+    dock: "Station",
+    cleanWaterOk: "Réservoir d’eau propre OK",
+    cleanWaterEmpty: "Réservoir d’eau propre vide",
+    dirtyWaterOk: "Réservoir d’eau sale OK",
+    dirtyWaterFull: "Réservoir d’eau sale plein",
+    waterShortage: "Manque d’eau",
+    mopDrying: (d: string) => (d ? `Séchage de la serpillière · ${d} restant` : "Séchage de la serpillière"),
+    dryingMop: "Séchage de la serpillière",
+    error: "Erreur",
+    emptyBin: "Vider le bac",
+    resolve: "Résoudre",
+    robot: "Robot",
+    mapTab: "Carte",
+    robotError: (e: string) => `Robot : ${e}`,
+    dockError: (e: string) => `Station : ${e}`,
+    maintenance: "Maintenance",
+    overdue: "À remplacer",
+    hoursLeft: (h: number) => `${h} h restantes`,
+    room: "Pièce",
+    allRooms: "Toutes les pièces",
+    mode: "Mode",
+    start: "Démarrer",
+    resume: "Reprendre",
+    pause: "Pause",
+    stop: "Arrêter",
+    home: "Retourner à la station",
+    locate: "Localiser",
+    duration: (m: number) =>
+      m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`,
+    missing: "Entité introuvable",
+  },
 };
 
 // Material Design Icons paths for the toolbar, so the buttons don't depend on ha-icon sizing.
@@ -365,6 +410,20 @@ export class RoborockVacuumCard extends LitElement {
           selector: { entity: { filter: { domain: "vacuum", integration: "roborock" } } },
         },
         { name: "name", selector: { text: {} } },
+        {
+          name: "language",
+          selector: {
+            select: {
+              mode: "dropdown",
+              options: [
+                { value: "auto", label: "Automatic" },
+                { value: "en", label: "English" },
+                { value: "fr", label: "Français" },
+                { value: "it", label: "Italiano" },
+              ],
+            },
+          },
+        },
         { name: "hide_controls", selector: { boolean: {} } },
         { name: "hide_maintenance", selector: { boolean: {} } },
         {
@@ -407,8 +466,12 @@ export class RoborockVacuumCard extends LitElement {
   }
 
   private get t() {
-    const lang = this.hass?.locale.language.split("-")[0] ?? "en";
-    return lang === "it" ? TEXT.it : TEXT.en;
+    const configured = this.config?.language ?? "auto";
+    const lang =
+      configured === "auto"
+        ? this.hass?.locale.language.split("-")[0] ?? "en"
+        : configured;
+    return lang === "it" ? TEXT.it : lang === "fr" ? TEXT.fr : TEXT.en;
   }
 
   // The vacuum's device plus its dock: the Roborock integration adds the dock as a
@@ -728,6 +791,7 @@ export class RoborockVacuumCard extends LitElement {
     const areas = (this.areaIds ?? []).filter((a) => hass.areas?.[a]);
     const fanSpeeds = (vacuum.attributes.fan_speed_list as string[] | undefined) ?? [];
     const modeOptions = (ents.cleaning_mode?.attributes.options as string[] | undefined) ?? [];
+    const mapOptions = (ents.selected_map?.attributes.options as string[] | undefined) ?? [];
     const start = (e: Event) =>
       this.room && !paused
         ? this.call(e, "vacuum", "clean_area", { ...id, cleaning_area_id: [this.room] })
@@ -807,7 +871,7 @@ export class RoborockVacuumCard extends LitElement {
         ${config.hide_controls || offline
           ? nothing
           : html`
-              ${areas.length || fanSpeeds.length || modeOptions.length
+              ${areas.length || fanSpeeds.length || modeOptions.length || mapOptions.length
                 ? html`<div class="selects">
                     ${areas.length
                       ? html`<label>${t.room}
@@ -832,6 +896,15 @@ export class RoborockVacuumCard extends LitElement {
                             @change=${(e: Event) => this.call(e, "select", "select_option", { entity_id: ents.cleaning_mode!.entity_id, option: (e.target as HTMLSelectElement).value })}
                           >
                             ${modeOptions.map((o) => html`<option value=${o} ?selected=${o === modeValue}>${hass.formatEntityState?.(ents.cleaning_mode!, o) ?? o}</option>`)}
+                          </select></label>`
+                      : nothing}
+                    ${mapOptions.length && ents.selected_map
+                      ? html`<label>${t.mapTab}
+                          <select
+                            @click=${(e: Event) => e.stopPropagation()}
+                            @change=${(e: Event) => this.call(e, "select", "select_option", { entity_id: ents.selected_map!.entity_id, option: (e.target as HTMLSelectElement).value })}
+                          >
+                            ${mapOptions.map((o) => html`<option value=${o} ?selected=${o === ents.selected_map!.state}>${hass.formatEntityState?.(ents.selected_map!, o) ?? o}</option>`)}
                           </select></label>`
                       : nothing}
                   </div>`
