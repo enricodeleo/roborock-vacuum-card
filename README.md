@@ -38,10 +38,26 @@ motion. Card text is in English or Italian, following your Home Assistant langua
 
 ### Rooms
 
-The room list uses Home Assistant areas: in the vacuum entity's settings, match each Roborock
-room to an area. The card then lists those areas and
-starts a room with the standard `vacuum.clean_area` action. Without a mapping the room list is
-hidden and Start cleans everywhere.
+The room list comes from Home Assistant, not from the card's configuration. Match each
+Roborock room to a Home Assistant area once:
+
+1. Create an area for each room in **Settings → Areas, labels & zones**, if you don't have
+   them yet.
+2. Go to **Settings → Devices & services → Entities** and select your vacuum entity
+   (`vacuum.…`), not the Roborock integration or device.
+3. Click the cogwheel, then **Map vacuum segments to areas**. Segments are the rooms from
+   the Roborock app.
+4. Choose an area for each room and click **Save**.
+5. Reload the dashboard page. The card reads the mapping once per page load.
+
+The card now shows a **Room** list with your area names. Choose one and press **Start** to
+clean only that room, using the standard `vacuum.clean_area` action. Without a mapping, the
+list is hidden and Start cleans everywhere.
+
+**No rooms to map?** Check that the map is saved and divided into rooms in the Roborock app.
+
+**No room list after mapping?** Reload the page, then check that `entity` is the vacuum you
+mapped and that `hide_controls` is off.
 
 <!-- ha-marketplace:exclude-start -->
 ## Install
